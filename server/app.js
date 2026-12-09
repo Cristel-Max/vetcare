@@ -86,14 +86,14 @@ function createApp({ dbFile, siteMediaDir, petMediaDir, jwtSecret, jwtExpires, c
   }));
   app.use(express.json({ limit: '100kb' }));
 
-  // Public QR: only explicitly allowed pet fields; only consented owner contact; no clinical data.
+  // Public QR: only explicitly allowed pet fields; registered owner contact; no clinical data.
   const qrToken = pet => crypto.createHmac('sha256', secret).update(`pet-qr:${pet.id}`).digest('hex');
   const publicQrPet = token => /^[a-f0-9]{64}$/.test(token) && db.data.pets.find(pet => !pet.deletedAt && qrToken(pet) === token);
   api.get('/pet-qr/:token', (req, res) => {
     const pet = publicQrPet(req.params.token);
     if (!pet) throw new HttpError(404, 'Mascota no encontrada.');
     const { name, species, breed, age, sex, digitalId } = pet;
-    res.set('Cache-Control', 'no-store').json({ name, species, breed, age, sex, digitalId: { code: digitalId.code }, responsible: pet.publicOwnerContact === true ? { fullName: pet.owner.fullName, phone: pet.owner.phone } : null, photoUrl: pet.photoUrl ? `/api/pet-qr/${req.params.token}/photo` : null });
+    res.set('Cache-Control', 'no-store').json({ name, species, breed, age, sex, digitalId: { code: digitalId.code }, responsible: pet.owner ? { fullName: pet.owner.fullName, phone: pet.owner.phone } : null, photoUrl: pet.photoUrl ? `/api/pet-qr/${req.params.token}/photo` : null });
   });
   api.get('/pet-qr/:token/photo', (req, res, next) => {
     const pet = publicQrPet(req.params.token);
@@ -269,7 +269,7 @@ function createApp({ dbFile, siteMediaDir, petMediaDir, jwtSecret, jwtExpires, c
 
   function readPetBody(body, user, existing) {
     const hasAge = typeof body.age === 'number' || (typeof body.age === 'string' && /^\d+(?:\.\d+)?$/.test(body.age.trim()));
-    const pet = { publicOwnerContact: isStaff(user) ? (existing?.publicOwnerContact === true && lower(existing.owner.email) === lower(text(body.ownerEmail)) && existing.owner.fullName === text(body.ownerName) && existing.owner.phone === text(body.ownerPhone)) : (typeof body.publicOwnerContact === 'boolean' ? body.publicOwnerContact : existing?.publicOwnerContact === true), name: text(body.name), species: text(body.species), breed: text(body.breed), age: hasAge ? Number(body.age) : NaN, sex: text(body.sex) };
+    const pet = { name: text(body.name), species: text(body.species), breed: text(body.breed), age: hasAge ? Number(body.age) : NaN, sex: text(body.sex) };
     require_(validName(pet.name, 2), 'Ingresa un nombre de mascota de 2 a 100 caracteres, con letras.');
     require_(pet.breed.length <= rules.breedMax, 'La raza puede tener hasta 80 caracteres.');
     require_(SPECIES.includes(pet.species), 'Elige una especie válida.');
