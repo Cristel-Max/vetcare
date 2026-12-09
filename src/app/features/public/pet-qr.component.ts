@@ -6,7 +6,7 @@ import { switchMap } from 'rxjs';
 import { ApiService } from '../../services/api.service';
 import { LiveRefreshService } from '../../services/live-refresh.service';
 
-interface PublicPet { name: string; species: string; breed: string; age: number; sex: string; digitalId: { code: string }; photoUrl: string | null; }
+interface PublicPet { name: string; species: string; breed: string; age: number; sex: string; digitalId: { code: string }; photoUrl: string | null; responsible?: { fullName: string; phone: string } | null; }
 
 @Component({
   standalone: true,
@@ -17,7 +17,7 @@ interface PublicPet { name: string; species: string; breed: string; age: number;
       <ng-container *ngIf="result.data as p; else unavailable">
         <img [src]="p.photoUrl || avatar(p)" [alt]="p.photoUrl ? 'Fotografía de la mascota' : 'Imagen referencial'" (error)="fallbackPhoto($event, p)">
         <h1>{{ p.name }}</h1><p class="code">{{ p.digitalId.code }}</p>
-        <dl><dt>Especie</dt><dd>{{ p.species }}</dd><dt>Raza</dt><dd>{{ p.breed || 'No indicada' }}</dd><dt>Edad al registro</dt><dd>{{ p.age }} años</dd><dt>Sexo</dt><dd>{{ p.sex }}</dd></dl>
+        <dl><dt>Especie</dt><dd>{{ p.species }}</dd><dt>Raza</dt><dd>{{ p.breed || 'No indicada' }}</dd><dt>Edad al registro</dt><dd>{{ p.age }} años</dd><dt>Sexo</dt><dd>{{ p.sex }}</dd><dt>Persona responsable</dt><dd *ngIf="p.responsible as owner; else privateOwner">{{ owner.fullName }} · {{ owner.phone }}</dd><ng-template #privateOwner><dd>Contacto no autorizado para publicación</dd></ng-template></dl>
       </ng-container>
       <ng-template #unavailable><p role="alert">No se pudo consultar la mascota. {{ result.error }}</p></ng-template>
     </ng-container>

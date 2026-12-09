@@ -20,6 +20,7 @@ export interface Pet {
   owner: Owner;
   digitalId: PetDigitalId;
   createdAt: string;
+  publicOwnerContact?: boolean;
   photoUrl?: string | null;
   photoMimeType?: string | null;
   deletedAt?: string | null;
@@ -55,6 +56,7 @@ export interface PetFormValue {
   breed: string;
   age: number;
   sex: 'Hembra' | 'Macho';
+  publicOwnerContact?: boolean;
   ownerName: string;
   ownerPhone: string;
   ownerEmail: string;

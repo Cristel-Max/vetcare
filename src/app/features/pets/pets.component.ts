@@ -259,6 +259,9 @@ import { AuthService } from '../../services/auth.service';
               <span>{{ auth.currentUser?.email }}</span>
             </div>
           </ng-template>
+          <div *ngIf="auth.isClient" class="field">
+            <label><input type="checkbox" formControlName="publicOwnerContact"> Autorizo mostrar mi nombre y teléfono a cualquier persona que escanee el QR de esta mascota.</label>
+          </div>
           <div class="modal-actions">
             <button type="button" class="btn btn-light" (click)="closeForm()" [disabled]="saving">Cancelar</button>
             <button class="btn btn-primary-soft" type="submit" [disabled]="saving">{{ saving ? 'Guardando…' : editingPetId ? 'Guardar cambios' : 'Guardar mascota' }}</button>
@@ -311,6 +314,7 @@ export class PetsComponent implements OnInit, OnDestroy {
     breed: ['', textField(0, rules.breedMax)],
     age: [0, [Validators.required, Validators.min(0)]],
     sex: ['' as '' | 'Hembra' | 'Macho', Validators.required],
+    publicOwnerContact: [false],
     ownerName: ['', this.auth.isStaff ? nameField() : []],
     ownerPhone: ['', this.auth.isStaff ? phoneField(true) : []],
     ownerEmail: ['', this.auth.isStaff ? emailField : []]
@@ -374,7 +378,7 @@ export class PetsComponent implements OnInit, OnDestroy {
     this.errorMessage = '';
     const user = this.auth.currentUser;
     this.form.reset({
-      name: '', species: '', breed: '', age: 0, sex: '',
+      name: '', species: '', breed: '', age: 0, sex: '', publicOwnerContact: false,
       ownerName: this.auth.isClient ? user?.fullName ?? '' : '',
       ownerPhone: this.auth.isClient ? user?.phone ?? '' : '',
       ownerEmail: this.auth.isClient ? user?.email ?? '' : ''
@@ -388,7 +392,7 @@ export class PetsComponent implements OnInit, OnDestroy {
     this.editingPetId = pet.id;
     this.form.reset({
       name: pet.name, species: pet.species, breed: pet.breed, age: pet.age, sex: pet.sex,
-      ownerName: pet.owner.fullName, ownerPhone: displayPhone(pet.owner.phone), ownerEmail: pet.owner.email
+      publicOwnerContact: pet.publicOwnerContact === true, ownerName: pet.owner.fullName, ownerPhone: displayPhone(pet.owner.phone), ownerEmail: pet.owner.email
     });
     this.showForm = true;
   }
