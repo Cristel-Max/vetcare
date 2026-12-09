@@ -1,3 +1,4 @@
+import { petAvatar } from '../utils/pet-avatar';
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Pet } from '../models/clinic.models';
@@ -9,7 +10,7 @@ import { PetsService } from '../services/pets.service';
   styleUrls: ['./pet-photo.component.css'],
   template: `
     <div class="pet-photo-frame" [class.pet-photo-compact]="compact" [class.pet-photo-thumbnail]="thumbnail">
-      <img *ngIf="photoUrl; else noPhoto" [src]="photoUrl" [alt]="'Fotografía de ' + pet.name">
+      <img *ngIf="photoUrl; else noPhoto" [src]="photoUrl" [alt]="objectUrl ? 'Fotografía de ' + pet.name : 'Imagen referencial de ' + pet.species" (error)="useFallback()">
       <ng-template #noPhoto>
         <div class="pet-photo-placeholder" role="img" [attr.aria-label]="'Sin fotografía para ' + pet.name"></div>
       </ng-template>
@@ -33,7 +34,7 @@ export class PetPhotoComponent implements OnChanges, OnDestroy {
   photoUrl = '';
   errorMessage = '';
   uploading = false;
-  private objectUrl = '';
+  objectUrl = '';
   private photoRequest: Subscription | null = null;
 
   constructor(private readonly petsApi: PetsService) {}
@@ -79,7 +80,9 @@ export class PetPhotoComponent implements OnChanges, OnDestroy {
     this.photoRequest?.unsubscribe();
     this.releasePhoto();
     this.errorMessage = '';
-    if (!this.pet?.photoUrl) return;
+    if (!this.pet) return;
+    this.photoUrl = petAvatar(this.pet);
+    if (!this.pet.photoUrl) return;
     const petId = this.pet.id;
     this.photoRequest = this.petsApi.getPhoto(petId).subscribe({
       next: image => {
@@ -91,6 +94,10 @@ export class PetPhotoComponent implements OnChanges, OnDestroy {
         if (this.pet.id === petId) this.errorMessage = error.message;
       }
     });
+  }
+
+  useFallback(): void {
+    if (this.pet && this.photoUrl !== petAvatar(this.pet)) this.photoUrl = petAvatar(this.pet);
   }
 
   private releasePhoto(): void {

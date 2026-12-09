@@ -1,4 +1,6 @@
 import { Component, Input, OnChanges } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { ApiService } from '../services/api.service';
 import * as QRCode from 'qrcode';
 import { Pet } from '../models/clinic.models';
 
@@ -23,9 +25,7 @@ import { Pet } from '../models/clinic.models';
       <div class="dni-qr"><ng-container *ngTemplateOutlet="qrContent; context: { $implicit: p, size: 112 }"></ng-container></div>
     </div>
     <div class="dni-compact-body" *ngIf="compact">
-      <span class="dni-compact-icon" aria-hidden="true">
-        <svg viewBox="0 0 64 72"><path class="dni-shield" d="M32 3 57 12v19c0 17-10 29-25 37C17 60 7 48 7 31V12L32 3Z"/><g class="dni-paw"><ellipse cx="32" cy="43" rx="9" ry="7"/><ellipse cx="20" cy="32" rx="3.5" ry="5"/><ellipse cx="28" cy="25" rx="3.5" ry="5"/><ellipse cx="37" cy="25" rx="3.5" ry="5"/><ellipse cx="45" cy="32" rx="3.5" ry="5"/></g></svg>
-      </span>
+      <vc-pet-photo class="dni-compact-icon" [pet]="p" [thumbnail]="true"></vc-pet-photo>
       <div class="dni-compact-code"><strong>DNI Digital</strong><span>{{ p.digitalId.code }}</span></div>
       <div class="dni-qr dni-qr-compact"><ng-container *ngTemplateOutlet="qrContent; context: { $implicit: p, size: 72 }"></ng-container></div>
     </div>
@@ -34,7 +34,7 @@ import { Pet } from '../models/clinic.models';
       <div><small>EMITIDO</small><strong>{{ p.digitalId.issuedAt | date:'dd/MM/yyyy' }}</strong></div>
     </footer>
     <ng-template #qrContent let-currentPet let-size="size">
-      <img *ngIf="qr; else qrUnavailable" [src]="qr" [alt]="'Código QR protegido para el DNI ' + currentPet.digitalId.code" [width]="size" [height]="size">
+      <img *ngIf="qr; else qrUnavailable" [src]="qr" [alt]="'Código QR público para el DNI ' + currentPet.digitalId.code" [width]="size" [height]="size">
       <ng-template #qrUnavailable><span class="dni-qr-pending">{{ qrError ? 'QR no disponible' : 'Generando QR…' }}</span></ng-template>
     </ng-template>
   </article>`,
@@ -147,6 +147,7 @@ import { Pet } from '../models/clinic.models';
 export class PetDniComponent implements OnChanges {
   @Input() pet: Pet | null = null;
   @Input() compact = false;
+  constructor(private readonly api: ApiService) {}
   qr = '';
   qrError = false;
 
@@ -155,8 +156,9 @@ export class PetDniComponent implements OnChanges {
     this.qrError = false;
     const pet = this.pet;
     if (!pet) return;
-    const payload = new URL(`/app/mascotas/${encodeURIComponent(pet.id)}`, window.location.origin).toString();
     try {
+      const { token } = await firstValueFrom(this.api.get<{ token: string }>(`/pets/${encodeURIComponent(pet.id)}/qr-token`));
+      const payload = new URL(`/mascota-qr/${token}`, window.location.origin).toString();
       const url = await QRCode.toDataURL(payload, { errorCorrectionLevel: 'M', margin: 1, width: 224 });
       if (this.pet === pet) this.qr = url;
     } catch {

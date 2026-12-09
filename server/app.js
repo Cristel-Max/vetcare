@@ -86,6 +86,29 @@ function createApp({ dbFile, siteMediaDir, petMediaDir, jwtSecret, jwtExpires, c
   }));
   app.use(express.json({ limit: '100kb' }));
 
+  // Public QR: only explicitly allowed pet fields; no owner or clinical data.
+  const qrToken = pet => crypto.createHmac('sha256', secret).update(`pet-qr:${pet.id}`).digest('hex');
+  const publicQrPet = token => /^[a-f0-9]{64}$/.test(token) && db.data.pets.find(pet => !pet.deletedAt && qrToken(pet) === token);
+  api.get('/pet-qr/:token', (req, res) => {
+    const pet = publicQrPet(req.params.token);
+    if (!pet) throw new HttpError(404, 'Mascota no encontrada.');
+    const { name, species, breed, age, sex, digitalId } = pet;
+    res.set('Cache-Control', 'no-store').json({ name, species, breed, age, sex, digitalId: { code: digitalId.code }, photoUrl: pet.photoUrl ? `/api/pet-qr/${req.params.token}/photo` : null });
+  });
+  api.get('/pet-qr/:token/photo', (req, res, next) => {
+    const pet = publicQrPet(req.params.token);
+    const extension = petImageExtensions[pet?.photoMimeType];
+    if (!pet || !extension || !pet.photoUrl) throw new HttpError(404, 'Fotografía no encontrada.');
+    const file = path.join(petMediaDirectory, `${pet.id}${extension}`);
+    if (!fs.existsSync(file)) throw new HttpError(404, 'Fotografía no encontrada.');
+    res.sendFile(file, { headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } }, error => { if (error) next(error); });
+  });
+  api.get('/pets/:id/qr-token', auth, (req, res) => {
+    const pet = findActiveVisiblePet(req.user, req.params.id);
+    if (!pet) throw new HttpError(404, 'Mascota no encontrada.');
+    res.set('Cache-Control', 'no-store').json({ token: qrToken(pet) });
+  });
+
   api.get('/health', (_req, res) => res.json({ status: 'ok', time: new Date().toISOString() }));
 
   api.get('/site-content', (_req, res) => res.json(db.data.siteContent.published));

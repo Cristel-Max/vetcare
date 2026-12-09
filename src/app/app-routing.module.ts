@@ -19,6 +19,7 @@ import { RoleGuard } from './guards/role.guard';
  */
 const routes: Routes = [
   { path: '', component: PublicHomeComponent, pathMatch: 'full' },
+  { path: 'mascota-qr/:token', loadComponent: () => import('./features/public/pet-qr.component').then(m => m.PetQrComponent) },
   { path: 'servicios/:slug', component: ServiceDetailComponent },
   { path: 'acceso', canActivate: [LoginGuard], loadChildren: () => import('./features/auth/auth.module').then(module => module.AuthModule) },
   {
