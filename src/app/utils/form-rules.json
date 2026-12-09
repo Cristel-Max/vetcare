@@ -1,0 +1,20 @@
+{
+  "namePattern": "^[\\p{L}][\\p{L}\\p{M}]*(?:[ .'\u2019\\-]+[\\p{L}][\\p{L}\\p{M}]*)*\\.?$",
+  "emailPattern": "^[^\\s@.<>()\\[\\],;:\\x22]+(?:\\.[^\\s@.<>()\\[\\],;:\\x22]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$",
+  "phonePattern": "^[0-9]{9}$",
+  "nameMax": 100,
+  "emailMax": 254,
+  "passwordMin": 8,
+  "passwordMaxBytes": 72,
+  "breedMax": 80,
+  "appointmentOptionMax": 100,
+  "appointmentReasonMax": 500,
+  "recordReasonMax": 150,
+  "recordDescriptionMax": 1000,
+  "maxPetAge": {
+    "Perro": 30,
+    "Gato": 40,
+    "Ave": 90,
+    "Otro": 200
+  }
+}

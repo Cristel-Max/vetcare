@@ -1,0 +1,116 @@
+:host {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.notification-indicator {
+    position: relative;
+    background: transparent;
+    border-block: 0;
+    border-right: 0;
+}
+
+.notice-heading button:focus-visible,
+.notification-indicator:focus-visible {
+    outline: 2px solid var(--green-dark);
+    outline-offset: 2px;
+}
+
+.badge-count {
+    position: absolute;
+    top: -3px;
+    right: -7px;
+    min-width: 17px;
+    padding: 1px 4px;
+    border-radius: 10px;
+    background: var(--green-dark);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.notice-panel {
+    position: absolute;
+    z-index: 25;
+    top: calc(100% + 12px);
+    right: -12px;
+    width: min(350px, calc(100vw - 24px));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: 0 12px 32px rgb(23 59 59 / 18%);
+}
+
+.notice-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.notice-heading h2 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 16px;
+}
+
+.notice-heading button {
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--green-pale);
+    color: var(--green-dark);
+    font-size: 12px;
+}
+
+.notice-heading button:disabled {
+    opacity: .6;
+}
+
+.notice-panel p {
+    margin: 0;
+    padding: 14px;
+    color: var(--ink-soft);
+}
+
+.notice-list {
+    max-height: min(390px, calc(100vh - 160px));
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.notice-list a {
+    display: grid;
+    gap: 3px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.notice-list a.unread,
+.notice-list a:hover {
+    background: var(--green-pale);
+}
+
+.notice-list a:focus-visible {
+    outline: 2px solid var(--green-dark);
+    outline-offset: -2px;
+}
+
+.notice-list small {
+    color: var(--ink-soft);
+}
+
+@media (max-width: 575px) {
+    .notice-panel {
+        position: fixed;
+        top: 58px;
+        right: 12px;
+    }
+}
